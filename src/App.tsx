@@ -117,6 +117,6 @@ export default function App() {
       </section>
       <section className="about-strip" id="about"><div><span className="eyebrow">BUILT FOR PRACTICAL SELLERS</span><h2>Clarity over guesswork.</h2><p>MarginPilot helps independent sellers and growing ecommerce teams make sense of the numbers behind each order.</p></div><div className="about-stat"><strong>3</strong><span>free calculators<br />in this workspace</span></div></section>
     </main>
-    <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><Package size={17} /></span><span>margin<span className="brand-accent">pilot</span></span></a><span>Make every sale make sense.</span><nav className="footer-links" aria-label="Legal and contact"><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/disclaimer.html">Disclaimer</a></nav><span>© {new Date().getFullYear()} MarginPilot</span></footer>
+    <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><Package size={17} /></span><span>margin<span className="brand-accent">pilot</span></span></a><span>Make every sale make sense.</span><nav className="footer-links" aria-label="Legal information"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/disclaimer.html">Disclaimer</a></nav><span>© {new Date().getFullYear()} MarginPilot</span></footer>
   </div>;
 }
