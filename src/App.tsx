@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { calculateBreakEvenUnits, calculateTargetPrice, calculateUnitEconomics } from "./calculations.js";
 import { ArrowDownRight, ArrowUpRight, BadgePercent, Calculator, CircleHelp, Coins, Package, RotateCcw, ShoppingBag, Sparkles, Wallet } from "lucide-react";
 
 type Tool = "profit" | "fees" | "break-even";
@@ -30,17 +31,19 @@ export default function App() {
   const [fixedCosts, setFixedCosts] = useState("1200");
   const [units, setUnits] = useState("100");
 
-  const c = number(cost), s = number(shipping), p = number(packaging), m = number(marketing);
   const selling = number(price), rate = number(feeRate) / 100, fixed = number(fixedFee), extra = number(otherFees);
-  const unitCost = c + s + p + m;
-  const marketplaceFee = selling * rate + fixed + extra;
-  const profit = selling - unitCost - marketplaceFee;
-  const margin = selling > 0 ? profit / selling * 100 : 0;
-  const breakEvenPrice = (unitCost + fixed + extra) / Math.max(0.0001, 1 - rate);
-  const targetPrice = (unitCost + fixed + extra) / Math.max(0.0001, 1 - rate - number(targetMargin) / 100);
-  const contribution = profit;
-  const breakEvenUnits = contribution > 0 ? Math.ceil(number(fixedCosts) / contribution) : 0;
-  const validTarget = rate + number(targetMargin) / 100 < 1;
+  const economics = calculateUnitEconomics({
+    productCost: number(cost), shipping: number(shipping), packaging: number(packaging),
+    marketing: number(marketing), sellingPrice: selling, feeRatePercent: number(feeRate),
+    fixedFee: fixed, otherFees: extra
+  });
+  const { unitCost, marketplaceFee, profit, margin, breakEvenPrice, contribution } = economics;
+  const targetPrice = calculateTargetPrice({
+    unitCost, fixedFee: fixed, otherFees: extra, feeRatePercent: number(feeRate),
+    targetMarginPercent: number(targetMargin)
+  });
+  const breakEvenUnits = calculateBreakEvenUnits(number(fixedCosts), contribution);
+  const validTarget = targetPrice !== null;
 
   const tabs = [
     { id: "profit" as const, label: "Profit calculator", icon: Wallet },
@@ -85,9 +88,9 @@ export default function App() {
             <div className="assumption-note"><CircleHelp size={15} /><span>Enter your own rates. Marketplace fees vary by platform, category, region and plan; check your seller agreement for exact charges.</span></div>
           </section>
           <section className="output-panel"><div className="output-top"><div><span className="eyebrow muted">YOUR RESULTS</span><h3>{tool === "profit" ? "Profit snapshot" : tool === "fees" ? "Fee breakdown" : "Sales target"}</h3></div><span className="instant-tag"><span /> LIVE</span></div>
-            {tool === "profit" && <><div className="primary-result"><span>Estimated profit per sale</span><strong className={profit >= 0 ? "positive" : "negative"}>{money(profit, currency)}</strong><div className="result-sub">After listed costs and estimated marketplace fees</div></div><div className="metric-grid"><Result label="Profit margin" value={`${margin.toFixed(1)}%`} positive={margin >= 0} /><Result label="Marketplace fees" value={money(marketplaceFee, currency)} /><Result label="Total costs" value={money(unitCost + marketplaceFee, currency)} /><Result label="Break-even price" value={money(breakEvenPrice, currency)} /></div><div className="result-callout"><div className="callout-icon">{profit >= 0 ? <ArrowUpRight size={17} /> : <ArrowDownRight size={17} />}</div><div><strong>{profit >= 0 ? "You’re above break-even" : "This sale is currently below cost"}</strong><p>{profit >= 0 ? "Your listed selling price covers the costs entered above." : "Increase your selling price or review the costs and fees to reach profitability."}</p></div></div></>}
+            {tool === "profit" && <><div className="primary-result"><span>Estimated profit per sale</span><strong className={profit >= 0 ? "positive" : "negative"}>{money(profit, currency)}</strong><div className="result-sub">After listed costs and estimated marketplace fees</div></div><div className="metric-grid"><Result label="Profit margin" value={`${margin.toFixed(1)}%`} positive={margin >= 0} /><Result label="Marketplace fees" value={money(marketplaceFee, currency)} /><Result label="Total costs" value={money(unitCost + marketplaceFee, currency)} /><Result label="Break-even price" value={breakEvenPrice === null ? "Not available" : money(breakEvenPrice, currency)} /></div><div className="result-callout"><div className="callout-icon">{profit >= 0 ? <ArrowUpRight size={17} /> : <ArrowDownRight size={17} />}</div><div><strong>{profit >= 0 ? "You’re above break-even" : "This sale is currently below cost"}</strong><p>{profit >= 0 ? "Your listed selling price covers the costs entered above." : "Increase your selling price or review the costs and fees to reach profitability."}</p></div></div></>}
             {tool === "fees" && <><div className="primary-result"><span>Estimated marketplace fees</span><strong>{money(marketplaceFee, currency)}</strong><div className="result-sub">Estimated charges on one order</div></div><div className="metric-grid"><Result label="Percentage fee" value={money(selling * rate, currency)} /><Result label="Fixed fee" value={money(fixed, currency)} /><Result label="Other fees" value={money(extra, currency)} /><Result label="Fee share of price" value={`${selling > 0 ? (marketplaceFee / selling * 100).toFixed(1) : "0.0"}%`} /></div><div className="target-price"><span>Price for {number(targetMargin)}% target margin</span><strong>{validTarget ? money(targetPrice, currency) : "Adjust target margin"}</strong><small>Includes the costs and fee assumptions entered.</small></div></>}
-            {tool === "break-even" && <><div className="primary-result"><span>Units to cover monthly fixed costs</span><strong>{breakEvenUnits > 0 ? breakEvenUnits.toLocaleString() : "—"}</strong><div className="result-sub">Based on current contribution per sale</div></div><div className="metric-grid"><Result label="Contribution / sale" value={money(contribution, currency)} positive={contribution >= 0} /><Result label="Monthly fixed costs" value={money(number(fixedCosts), currency)} /><Result label="Target sales" value={number(units).toLocaleString()} /><Result label="Target contribution" value={money(contribution * number(units), currency)} positive={contribution >= 0} /></div><div className="result-callout"><div className="callout-icon"><Calculator size={17} /></div><div><strong>{breakEvenUnits > 0 ? `Aim for ${breakEvenUnits.toLocaleString()} sales per month` : "A positive contribution is needed"}</strong><p>{breakEvenUnits > 0 ? `At the current contribution, this covers the fixed costs entered.` : "Your selling price must exceed variable costs and per-order fees before fixed costs can be recovered."}</p></div></div></>}
+            {tool === "break-even" && <><div className="primary-result"><span>Units to cover monthly fixed costs</span><strong>{breakEvenUnits !== null ? breakEvenUnits.toLocaleString() : "—"}</strong><div className="result-sub">Based on current contribution per sale</div></div><div className="metric-grid"><Result label="Contribution / sale" value={money(contribution, currency)} positive={contribution >= 0} /><Result label="Monthly fixed costs" value={money(number(fixedCosts), currency)} /><Result label="Target sales" value={number(units).toLocaleString()} /><Result label="Target contribution" value={money(contribution * number(units), currency)} positive={contribution >= 0} /></div><div className="result-callout"><div className="callout-icon"><Calculator size={17} /></div><div><strong>{breakEvenUnits !== null ? `Aim for ${breakEvenUnits.toLocaleString()} sales per month` : "A positive contribution is needed"}</strong><p>{breakEvenUnits !== null ? `At the current contribution, this covers the fixed costs entered.` : "Your selling price must exceed variable costs and per-order fees before fixed costs can be recovered."}</p></div></div></>}
             <p className="disclaimer">Estimates only. Results depend on the accuracy of your inputs and exclude taxes or costs you have not entered.</p>
           </section>
         </div>
