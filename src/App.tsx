@@ -97,8 +97,26 @@ export default function App() {
       </section>
 
       <section className="how-section" id="how-it-works"><div className="section-heading"><div><span className="eyebrow muted">A CLEARER WAY TO SELL</span><h2>Small inputs. Better decisions.</h2><p>Use a simple repeatable process before you list, launch or scale a product.</p></div></div><div className="steps"><article><span>01</span><h3>Know every cost</h3><p>Bring product, fulfilment, packaging, marketing and platform charges into one view.</p></article><article><span>02</span><h3>Test your price</h3><p>See how a price change affects profit, margin and the amount left after fees.</p></article><article><span>03</span><h3>Plan your target</h3><p>Estimate the sales volume needed to cover your fixed operating costs.</p></article></div></section>
+      <section className="guides-section" id="seller-guides">
+        <div className="section-heading"><div><span className="eyebrow muted">SELLER KNOW-HOW</span><h2>Understand the numbers behind a sale</h2><p>Practical explanations to help you use the calculators with better assumptions.</p></div></div>
+        <div className="guide-grid">
+          <article className="guide-card"><span className="guide-index">GUIDE 01</span><h3>How to calculate ecommerce profit per order</h3><p>Start with the selling price, then subtract the costs that belong to that order: product, fulfilment, packaging, marketing and platform charges.</p><div className="formula">Profit = Selling price − Variable costs − Fees</div><p>For example, a $50 sale with $26.25 in listed operating costs and $6.30 in marketplace charges leaves about $17.45 before any unentered costs or taxes.</p></article>
+          <article className="guide-card"><span className="guide-index">GUIDE 02</span><h3>Profit margin vs. markup</h3><p>Margin measures profit as a share of selling price. Markup measures profit as a share of cost. They answer different questions and should not be used interchangeably.</p><div className="formula">Margin = Profit ÷ Selling price</div><p>If an item costs $30 and sells for $45, the $15 profit is a 33.3% margin but a 50% markup on cost.</p></article>
+          <article className="guide-card"><span className="guide-index">GUIDE 03</span><h3>How to find your break-even sales volume</h3><p>First calculate contribution per sale after variable costs and per-order fees. Then divide monthly fixed costs by that contribution and round up to the next whole order.</p><div className="formula">Break-even units = Fixed costs ÷ Contribution</div><p>With $1,000 in monthly fixed costs and $17.50 contribution per order, you need 58 orders to cover those costs.</p></article>
+        </div>
+      </section>
+      <section className="faq-section" id="faq">
+        <div className="section-heading"><div><span className="eyebrow muted">COMMON QUESTIONS</span><h2>MarginPilot FAQs</h2><p>What the estimates include—and what they do not.</p></div></div>
+        <div className="faq-list">
+          <details><summary>Are the marketplace fee rates built in?</summary><p>No. Enter the fee rates and fixed charges that apply to your own seller account. Platform fees can vary by country, category, plan and fulfilment method.</p></details>
+          <details><summary>Does the profit estimate include taxes?</summary><p>No. The estimate excludes taxes and any costs you have not entered. Check your local tax obligations and include relevant business costs in your own planning.</p></details>
+          <details><summary>What is the difference between profit and contribution?</summary><p>In this calculator, contribution per sale is the estimated amount left after the listed variable costs and per-order fees. It is used to estimate how many sales are needed to cover monthly fixed costs.</p></details>
+          <details><summary>Why might a break-even result be unavailable?</summary><p>A positive contribution per sale is required. If the sale loses money after variable costs and fees, additional sales alone will not cover fixed costs.</p></details>
+          <details><summary>Are my calculator inputs saved?</summary><p>The current version calculates in your browser and does not require an account. Inputs are not saved to a MarginPilot account or sent to a MarginPilot application server.</p></details>
+        </div>
+      </section>
       <section className="about-strip" id="about"><div><span className="eyebrow">BUILT FOR PRACTICAL SELLERS</span><h2>Clarity over guesswork.</h2><p>MarginPilot helps independent sellers and growing ecommerce teams make sense of the numbers behind each order.</p></div><div className="about-stat"><strong>3</strong><span>free calculators<br />in this workspace</span></div></section>
     </main>
-    <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><Package size={17} /></span><span>margin<span className="brand-accent">pilot</span></span></a><span>Make every sale make sense.</span><span>© {new Date().getFullYear()} MarginPilot</span></footer>
+    <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><Package size={17} /></span><span>margin<span className="brand-accent">pilot</span></span></a><span>Make every sale make sense.</span><nav className="footer-links" aria-label="Legal and contact"><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/disclaimer.html">Disclaimer</a></nav><span>© {new Date().getFullYear()} MarginPilot</span></footer>
   </div>;
 }
