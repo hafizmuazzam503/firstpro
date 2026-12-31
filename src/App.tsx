@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowDownRight, ArrowUpRight, BadgePercent, Calculator, CircleHelp, Coins, Package, RotateCcw, ShoppingBag, Sparkles, Wallet } from "lucide-react";
 
 type Tool = "profit" | "fees" | "break-even";
