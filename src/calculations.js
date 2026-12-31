@@ -52,7 +52,7 @@ export function calculateTargetPrice({ unitCost = 0, fixedFee = 0, otherFees = 0
   const rate = nonNegative(feeRatePercent) / 100;
   const margin = nonNegative(targetMarginPercent) / 100;
   const denominator = 1 - rate - margin;
-  if (denominator <= 0) return null;
+  if (denominator <= Number.EPSILON * 8) return null;
   return (nonNegative(unitCost) + nonNegative(fixedFee) + nonNegative(otherFees)) / denominator;
 }
 
