@@ -10,6 +10,9 @@ MarginPilot is a practical ecommerce unit-economics workspace. It helps independ
 - Break-even unit calculator using per-order contribution and monthly fixed costs.
 - Currency display options for USD, GBP, EUR, CAD, AUD and PKR.
 - Responsive layout with no account or backend requirement.
+- Practical seller guides and visible FAQs.
+- Standalone privacy, terms, disclaimer and contact pages.
+- Basic search metadata, social sharing metadata, favicon and crawler access file.
 
 ## Run locally
 
@@ -40,3 +43,11 @@ Marketplace fee structures vary. Users should confirm exact charges with their s
 ## Deployment
 
 The app builds to the static `dist/` directory and can be hosted on a static hosting platform such as Cloudflare Pages. No domain, DNS or deployment configuration is included yet.
+
+
+## Launch checklist
+
+- Replace the contact-email placeholders in the policy and contact pages with a monitored public address.
+- Add the final production domain to the sitemap and canonical metadata once the domain is selected.
+- Review the privacy policy again before enabling analytics, advertising scripts, cookies, forms or third-party embeds.
+- Complete accessibility, cross-browser and mobile-device checks before publishing.
