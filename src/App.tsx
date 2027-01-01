@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { calculateBreakEvenUnits, calculateTargetPrice, calculateUnitEconomics } from "./calculations.js";
 import { ArrowDownRight, ArrowUpRight, BadgePercent, Calculator, CircleHelp, Coins, Package, RotateCcw, ShoppingBag, Sparkles, Wallet } from "lucide-react";
 
@@ -17,23 +17,55 @@ function Result({ label, value, note, positive = true, large = false }: { label:
 }
 
 
+
+declare global {
+  interface Window { atOptions?: { key: string; format: string; height: number; width: number; params: Record<string, unknown> }; }
+}
+let adsterraScriptQueue: Promise<void> = Promise.resolve();
+
 type AdsterraBannerProps = { keyId: string; width: number; height: number; className?: string };
 function AdsterraBanner({ keyId, width, height, className = "" }: AdsterraBannerProps) {
-  const options = JSON.stringify({ key: keyId, format: "iframe", height, width, params: {} });
-  const srcDoc = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:${width}px;height:${height}px;overflow:hidden"><script>window.atOptions = ${options};</script><script data-cfasync="false" src="https://bicea.org/22/${keyId}"></script></body></html>`;
-  return <div className={`adsterra-unit ${className}`} aria-label={`Advertisement ${width} by ${height}`}>
-    <iframe title={`Adsterra ${width}x${height} advertisement`} srcDoc={srcDoc} width={width} height={height} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" scrolling="no" />
-  </div>;
+  const slotId = `adsterra-${keyId}`;
+  useEffect(() => {
+    const slot = document.getElementById(slotId);
+    if (!slot || slot.dataset.loaded === "true") return;
+    slot.dataset.loaded = "true";
+    adsterraScriptQueue = adsterraScriptQueue.then(() => new Promise<void>(resolve => {
+      window.atOptions = { key: keyId, format: "iframe", height, width, params: {} };
+      const script = document.createElement("script");
+      script.dataset.cfasync = "false";
+      script.src = `https://bicea.org/22/${keyId}`;
+      script.onload = () => resolve();
+      script.onerror = () => resolve();
+      slot.appendChild(script);
+    }));
+  }, [slotId, keyId, width, height]);
+  return <div id={slotId} className={`adsterra-unit ${className}`} aria-label={`Advertisement ${width} by ${height}`} style={{ width, minHeight: height }} />;
 }
 
 type AdsterraScriptFrameProps = { src: string; title: string; containerId?: string; highPriority?: boolean };
 function AdsterraScriptFrame({ src, title, containerId, highPriority = false }: AdsterraScriptFrameProps) {
-  const container = containerId ? `<div id="${containerId}"></div>` : "";
-  const priority = highPriority ? "async fetchpriority=\"high\" " : "";
-  const srcDoc = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:300px;height:250px;overflow:hidden">${container}<script ${priority}data-cfasync="false" src="${src}"></script></body></html>`;
-  return <div className="adsterra-unit adsterra-script-unit" aria-label={title}>
-    <iframe title={title} srcDoc={srcDoc} width="300" height="250" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" scrolling="no" />
-  </div>;
+  const slotId = `adsterra-script-${src.split("/").pop()}`;
+  useEffect(() => {
+    const slot = document.getElementById(slotId);
+    if (!slot || slot.dataset.loaded === "true") return;
+    slot.dataset.loaded = "true";
+    adsterraScriptQueue = adsterraScriptQueue.then(() => new Promise<void>(resolve => {
+      if (containerId) {
+        const container = document.createElement("div");
+        container.id = containerId;
+        slot.appendChild(container);
+      }
+      const script = document.createElement("script");
+      script.dataset.cfasync = "false";
+      if (highPriority) { script.async = true; script.fetchPriority = "high"; }
+      script.src = src;
+      script.onload = () => resolve();
+      script.onerror = () => resolve();
+      slot.appendChild(script);
+    }));
+  }, [slotId, src, containerId, highPriority]);
+  return <div id={slotId} className="adsterra-unit adsterra-script-unit" aria-label={title} style={{ minHeight: 250 }} />;
 }
 
 export default function App() {
