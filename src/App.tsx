@@ -16,6 +16,26 @@ function Result({ label, value, note, positive = true, large = false }: { label:
   return <div className={`result ${large ? "result-large" : ""}`}><span className="result-label">{label}</span><strong className={positive ? "positive" : "negative"}>{value}</strong>{note && <span className="result-note">{note}</span>}</div>;
 }
 
+
+type AdsterraBannerProps = { keyId: string; width: number; height: number; className?: string };
+function AdsterraBanner({ keyId, width, height, className = "" }: AdsterraBannerProps) {
+  const options = JSON.stringify({ key: keyId, format: "iframe", height, width, params: {} });
+  const srcDoc = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:${width}px;height:${height}px;overflow:hidden"><script>window.atOptions = ${options};</script><script data-cfasync="false" src="https://bicea.org/22/${keyId}"></script></body></html>`;
+  return <div className={`adsterra-unit ${className}`} aria-label={`Advertisement ${width} by ${height}`}>
+    <iframe title={`Adsterra ${width}x${height} advertisement`} srcDoc={srcDoc} width={width} height={height} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" scrolling="no" />
+  </div>;
+}
+
+type AdsterraScriptFrameProps = { src: string; title: string; containerId?: string; highPriority?: boolean };
+function AdsterraScriptFrame({ src, title, containerId, highPriority = false }: AdsterraScriptFrameProps) {
+  const container = containerId ? `<div id="${containerId}"></div>` : "";
+  const priority = highPriority ? "async fetchpriority=\"high\" " : "";
+  const srcDoc = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;width:300px;height:250px;overflow:hidden">${container}<script ${priority}data-cfasync="false" src="${src}"></script></body></html>`;
+  return <div className="adsterra-unit adsterra-script-unit" aria-label={title}>
+    <iframe title={title} srcDoc={srcDoc} width="300" height="250" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" scrolling="no" />
+  </div>;
+}
+
 export default function App() {
   const [tool, setTool] = useState<Tool>("profit");
   const [currency, setCurrency] = useState<Currency>("USD");
@@ -67,6 +87,13 @@ export default function App() {
         <div className="hero-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-card"><div className="art-card-top"><span>UNIT ECONOMICS</span><span className="art-pill">LIVE MODEL</span></div><div className="art-main-number">$49.99</div><div className="art-main-caption">Selling price</div><div className="art-bars"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div><div className="art-card-bottom"><span>NET PROFIT</span><strong>+$17.44</strong></div></div><div className="float-chip chip-one"><ArrowUpRight size={15} /> Margin clarity</div><div className="float-chip chip-two"><Coins size={15} /> Every cost counts</div></div>
       </section>
 
+      <section className="adsterra-responsive-slot" aria-label="Sponsored advertisement">
+        <span className="adsterra-label">ADVERTISEMENT</span>
+        <AdsterraBanner keyId="53c9bf6d360deeb37f574f533668ae07" width={728} height={90} className="adsterra-leaderboard" />
+        <AdsterraBanner keyId="2a825b1e76457875929b5c5d66ccad4c" width={468} height={60} className="adsterra-medium-banner" />
+        <AdsterraBanner keyId="eb066cde25d2023558f6c565a1fe7640" width={320} height={50} className="adsterra-mobile-banner" />
+      </section>
+
       <section className="workspace" id="calculators">
         <div className="section-heading"><div><span className="eyebrow muted">YOUR WORKSPACE</span><h2>Run the numbers</h2><p>Adjust your inputs and see the impact instantly.</p></div><button className="reset-btn" onClick={reset}><RotateCcw size={14} /> Reset values</button></div>
         <div className="tool-tabs" role="tablist" aria-label="Calculator type">{tabs.map(({ id, label, icon: Icon }) => <button key={id} className={tool === id ? "tool-tab active" : "tool-tab"} onClick={() => setTool(id)} role="tab" aria-selected={tool === id}><Icon size={17} />{label}</button>)}</div>
@@ -97,6 +124,38 @@ export default function App() {
       </section>
 
       <section className="how-section" id="how-it-works"><div className="section-heading"><div><span className="eyebrow muted">A CLEARER WAY TO SELL</span><h2>Small inputs. Better decisions.</h2><p>Use a simple repeatable process before you list, launch or scale a product.</p></div></div><div className="steps"><article><span>01</span><h3>Know every cost</h3><p>Bring product, fulfilment, packaging, marketing and platform charges into one view.</p></article><article><span>02</span><h3>Test your price</h3><p>See how a price change affects profit, margin and the amount left after fees.</p></article><article><span>03</span><h3>Plan your target</h3><p>Estimate the sales volume needed to cover your fixed operating costs.</p></article></div></section>
+      <section className="adsterra-secondary" aria-label="Sponsored advertisements">
+        <div className="adsterra-placement-row">
+          <div className="adsterra-placement">
+            <span className="adsterra-label">ADVERTISEMENT</span>
+            <AdsterraBanner keyId="e3b5260be2cd046d534bbb18f3c9fdf8" width={300} height={250} />
+          </div>
+          <div className="adsterra-placement adsterra-vertical-placement">
+            <span className="adsterra-label">ADVERTISEMENT</span>
+            <AdsterraBanner keyId="20f0a79c9cd98b1aa91775ae6d4e2340" width={160} height={600} className="adsterra-skyscraper" />
+            <AdsterraBanner keyId="7df3f9ef67d470aabb26b79b17206f80" width={160} height={300} className="adsterra-tall-rectangle" />
+          </div>
+        </div>
+        <div className="adsterra-script-grid">
+          <div className="adsterra-placement">
+            <span className="adsterra-label">ADVERTISEMENT</span>
+            <AdsterraScriptFrame src="https://bicea.org/14/cc21a553f672e334d0320fb1f0bd6618" title="Adsterra sponsored placement 1" />
+          </div>
+          <div className="adsterra-placement">
+            <span className="adsterra-label">ADVERTISEMENT</span>
+            <AdsterraScriptFrame src="https://afders.org/1/6f7fe0e360776ff1230d7db93a439405" title="Adsterra sponsored placement 2" />
+          </div>
+          <div className="adsterra-placement">
+            <span className="adsterra-label">ADVERTISEMENT</span>
+            <AdsterraScriptFrame src="https://bicea.org/21/32d2244d2655a6b9947e7c6ca52020d3" title="Adsterra sponsored placement 3" containerId="container-32d2244d2655a6b9947e7c6ca52020d3" highPriority />
+          </div>
+        </div>
+        <div className="adsterra-direct-link">
+          <span className="adsterra-label">SPONSORED LINK</span>
+          <a href="https://arwf.org/4/491596671680040e47940621ba86cedd" target="_blank" rel="sponsored nofollow noopener noreferrer">Explore this sponsored offer <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
       <section className="guides-section" id="seller-guides">
         <div className="section-heading"><div><span className="eyebrow muted">SELLER KNOW-HOW</span><h2>Understand the numbers behind a sale</h2><p>Practical explanations to help you use the calculators with better assumptions.</p></div></div>
         <div className="guide-grid">
